@@ -98,16 +98,74 @@ const loginUser = asyncHandler(async (req, res) => {
 
 const logoutUser = asyncHandler(async (req, res) => {
     const user = req.user;
-    console.log("user: ", user);
 
     user.refreshToken = null
     await user.save({ validateBeforeSave: false });
 
+    const option = {
+        httpOnly: true,
+        secure: false
+    }
+
+    console.log("refreshToken: ", user.refreshToken);
+
     return res
+    .clearCookie("accessToken", option)
+    .clearCookie("refreshToken", option)
     .status(200)
     .json(
         new ApiResponse(200, "user successfully logged out.")
     );
 })
 
-export { registerUser, loginUser, logoutUser };
+const deleteUser = asyncHandler(async (req, res) => {
+
+})
+
+const updateUser = asyncHandler(async (req, res) => {
+    const { username, password, confirmPassword } = req.body;
+
+    const user = req.user;
+    if(!user){
+        throw new ApiError(401, "Unauthorized user.");
+    }
+
+    let updatedUser;
+
+    if(username){
+     updatedUser = await User.findByIdAndUpdate(
+        user._id,
+        {
+            $set: { 
+                username: username 
+            }
+        },
+        { returnDocument: 'after' }
+     )   
+    }
+
+    if(password){
+        if(password == confirmPassword){
+            updatedUser = await User.findByIdAndUpdate(
+                user._id,
+                {
+                    $set: {
+                        password: password
+                    }
+                },
+                { returnDocument: 'after' }
+            )
+        }
+        else{
+            throw new ApiError(402, "Invalid password.");
+        }
+    }
+
+    return res
+    .status(200)
+    .json(
+        new ApiResponse(200, updatedUser, "Account successfully updated.")
+    )
+})
+
+export { registerUser, loginUser, logoutUser, updateUser, deleteUser };

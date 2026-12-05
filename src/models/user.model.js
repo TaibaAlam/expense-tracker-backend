@@ -26,10 +26,10 @@ const userSchema = new Schema({
         type: String
     },
     //add expense array here
-    expense: {
+    expenses: [{
         type: Schema.Types.ObjectId,
         ref: "Expense",
-    }
+    }]
 }, {timestamps: true});
 
 

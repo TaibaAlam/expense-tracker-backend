@@ -1,6 +1,6 @@
 import mongoose, { Schema } from "mongoose"
 
-const dataSchema = new Schema({
+const expenseSchema = new Schema({
     name: {
         type: String,
         required: true
@@ -21,6 +21,7 @@ const dataSchema = new Schema({
     }
 })
 
+/*
 const expenseSchema = new Schema({
     data: {
         type: [
@@ -28,5 +29,5 @@ const expenseSchema = new Schema({
         ]
     }
 });
-
+*/
 export const Expense = mongoose.model("Expense", expenseSchema);
