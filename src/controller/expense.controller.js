@@ -93,7 +93,60 @@ const deleteExpense = asyncHandler(async (req, res) => {
 })
 
 const updateExpense = asyncHandler(async (req, res) => {
+    const { name, amount, category } = req.body;
+    const user = req.user;
 
+    if(name){
+        user = await User.findByIdAndUpdate(
+            req.user?._id,
+            {
+                $set: {
+                    name: name
+                }
+            },
+            {
+                returnDocument: 'after'
+            }
+        )
+    }
+
+    if(amount){
+        user = await User.findByIdAndUpdate(
+            req.user?._id,
+            {
+                $set: {
+                    amount: amount
+                }
+            },
+            {
+                returnDocument: 'after'
+            }
+        )
+    }
+
+    if(category){
+        user = await User.findByIdAndUpdate(
+            req.user?._id,
+            {
+                $set: {
+                    amount: amount
+                }
+            },
+            {
+                returnDocument: 'after'
+            }
+        )
+    }
+
+    if(!user){
+        throw new ApiError(402, "cannot change details.");
+    }
+
+    return res
+    .status(200)
+    .json(
+        new ApiResponse(200, user, "Account updated successfully.")
+    )
 })
 
 const getAllExpense = asyncHandler(async (req, res) => {
@@ -112,9 +165,19 @@ const getAllExpense = asyncHandler(async (req, res) => {
     )
 })
 
+const getExpenseById = asyncHandler(async (req, res) => {
+    const expense = await Expense.findById(req.params?.expenses);
+    return res
+    .status(200)
+    .json(
+        new ApiResponse(200, expense, "Your expense.")
+    )
+})
+
 export {
     addExpense,
     deleteExpense,
     updateExpense,
-    getAllExpense
+    getAllExpense,
+    getExpenseById
 }
